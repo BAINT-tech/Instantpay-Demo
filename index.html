@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstantPay - Payment Made Easy</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
+    #root { min-height: 100vh; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    const { useState, useEffect } = React;
+
+    // Lucide Icons as SVG components
+    const ArrowLeft = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>;
+    const Eye = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>;
+    const EyeOff = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>;
+    const Send = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>;
+    const Download = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>;
+    const Plus = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>;
+    const Bell = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>;
+    const Menu = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+    const Smartphone = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>;
+    const Zap = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>;
+    const Droplet = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>;
+    const Tv = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>;
+    const User = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+    const Settings = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
+    const LogOut = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>;
+    const Copy = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>;
+    const Check = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>;
+
+    const App = () => {
+      const [currentScreen, setCurrentScreen] = useState('splash');
+      const [currentUser, setCurrentUser] = useState(null);
+      const [showBalance, setShowBalance] = useState(true);
+      const [users, setUsers] = useState([]);
+      const [transactions, setTransactions] = useState([]);
+      const [notifications, setNotifications] = useState([]);
+      const [tempData, setTempData] = useState({});
+
+      useEffect(() => {
+        const demoUsers = [{
+          id: '1',
+          full_name: 'Adaeze Ude',
+          phone: '08012345678',
+          email: 'adaeze@example.com',
+          pin: '1234',
+          balance: 10500,
+          referral_code: 'ADE123',
+          created_at: new Date(),
+          is_verified: true
+        }];
+        setUsers(demoUsers);
+      }, []);
+
+      const addNotification = (userId, title, message) => {
+        const newNotif = {
+          id: Date.now().toString(),
+          user_id: userId,
+          title,
+          message,
+          is_read: false,
+          timestamp: new Date()
+        };
+        setNotifications(prev => [newNotif, ...prev]);
+      };
+
+      const Splash = () => {
+        useEffect(() => {
+          setTimeout(() => setCurrentScreen('login'), 2000);
+        }, []);
+
+        return (
+          <div className="h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex flex-col items-center justify-center text-white">
+            <div className="text-8xl mb-4 animate-pulse">⚡</div>
+            <h1 className="text-5xl font-bold mb-2">InstantPay</h1>
+            <p className="text-blue-200">Payment made easy</p>
+          </div>
+        );
+      };
+
+      const Login = () => {
+        const [phone, setPhone] = useState('');
+        const [pin, setPin] = useState('');
+        const [error, setError] = useState('');
+
+        const handleLogin = () => {
+          const user = users.find(u => u.phone === phone && u.pin === pin);
+          if (user) {
+            setCurrentUser(user);
+            setCurrentScreen('dashboard');
+            setError('');
+          } else {
+            setError('Invalid phone or PIN');
+          }
+        };
+
+        return (
+          <div className="h-screen bg-gray-50 flex flex-col items-center justify-center p-8">
+            <div className="text-6xl mb-4">⚡</div>
+            <h2 className="text-3xl font-bold mb-8">InstantPay</h2>
+            <div className="w-full max-w-sm space-y-4 bg-white p-8 rounded-2xl shadow-xl">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="08012345678"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">PIN</label>
+                <input
+                  type="password"
+                  maxLength="4"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="****"
+                />
+              </div>
+              {error && <p className="text-red-500 text-sm">{error}</p>}
+              <button onClick={handleLogin} className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700">
+                Login
+              </button>
+              <div className="text-center text-sm text-gray-600 mt-4">
+                <p>Demo Account:</p>
+                <p>Phone: 08012345678</p>
+                <p>PIN: 1234</p>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const Dashboard = () => {
+        const userTransactions = transactions.filter(t => t.user_id === currentUser.id).slice(0, 5);
+        const unreadNotifs = notifications.filter(n => n.user_id === currentUser.id && !n.is_read).length;
+
+        return (
+          <div className="h-screen bg-gray-50 flex flex-col">
+            <div className="bg-white p-4 flex items-center justify-between border-b">
+              <Menu />
+              <h1 className="text-xl font-semibold">InstantPay</h1>
+              <div className="relative cursor-pointer" onClick={() => setCurrentScreen('notifications')}>
+                <Bell />
+                {unreadNotifs > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                    {unreadNotifs}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto">
+              <div className="bg-white p-6 mb-2">
+                <p className="text-gray-600 mb-1">Hello, {currentUser.full_name.split(' ')[0]}! 👋</p>
+                <p className="text-xs text-gray-400 mb-6">Last login: {new Date().toLocaleString()}</p>
+
+                <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-6 text-white mb-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm opacity-90">Wallet Balance</p>
+                    <button onClick={() => setShowBalance(!showBalance)} className="p-1">
+                      {showBalance ? <Eye /> : <EyeOff />}
+                    </button>
+                  </div>
+                  <h2 className="text-4xl font-bold">
+                    {showBalance ? `₦${currentUser.balance.toLocaleString()}` : '₦****'}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  <button onClick={() => setCurrentScreen('send')} className="flex flex-col items-center gap-2 p-4 bg-blue-50 rounded-xl hover:bg-blue-100">
+                    <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white">
+                      <Send />
+                    </div>
+                    <span className="text-sm font-medium">Send</span>
+                  </button>
+                  <button onClick={() => alert('Coming soon!')} className="flex flex-col items-center gap-2 p-4 bg-blue-50 rounded-xl hover:bg-blue-100">
+                    <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white">
+                      <Zap />
+                    </div>
+                    <span className="text-sm font-medium">Pay Bills</span>
+                  </button>
+                  <button onClick={() => setCurrentScreen('add-money')} className="flex flex-col items-center gap-2 p-4 bg-blue-50 rounded-xl hover:bg-blue-100">
+                    <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white">
+                      <Plus />
+                    </div>
+                    <span className="text-sm font-medium">Add Money</span>
+                  </button>
+                </div>
+
+                <h3 className="font-semibold mb-3">Quick Actions</h3>
+                <div className="grid grid-cols-4 gap-3">
+                  <button className="flex flex-col items-center gap-2 p-3 bg-gray-50 rounded-lg hover:bg-gray-100">
+                    <Smartphone />
+                    <span className="text-xs">Airtime</span>
+                  </button>
+                  <button className="flex flex-col items-center gap-2 p-3 bg-gray-50 rounded-lg hover:bg-gray-100">
+                    <Zap />
+                    <span className="text-xs">Electricity</span>
+                  </button>
+                  <button className="flex flex-col items-center gap-2 p-3 bg-gray-50 rounded-lg hover:bg-gray-100">
+                    <Droplet />
+                    <span className="text-xs">Data</span>
+                  </button>
+                  <button className="flex flex-col items-center gap-2 p-3 bg-gray-50 rounded-lg hover:bg-gray-100">
+                    <Tv />
+                    <span className="text-xs">TV</span>
+                  </button>
+                </div>
+              </div>
+
+              {userTransactions.length > 0 && (
+                <div className="bg-white p-6">
+                  <h3 className="font-semibold mb-3">Recent Transactions</h3>
+                  <div className="space-y-3">
+                    {userTransactions.map(tx => (
+                      <div key={tx.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                            tx.type === 'receive' ? 'bg-green-100' : 'bg-red-100'
+                          }`}>
+                            {tx.type === 'send' ? <Send /> : <Download />}
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm">{tx.recipient_name || 'Transaction'}</p>
+                            <p className="text-xs text-gray-500">{new Date(tx.timestamp).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                        <p className={`font-semibold ${tx.type === 'receive' ? 'text-green-600' : 'text-red-600'}`}>
+                          {tx.type === 'receive' ? '+' : '-'}₦{tx.amount.toLocaleString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white border-t flex justify-around py-2">
+              <button className="flex flex-col items-center p-2 text-blue-600">
+                <Send />
+                <span className="text-xs mt-1">Home</span>
+              </button>
+              <button className="flex flex-col items-center p-2 text-gray-400">
+                <Zap />
+                <span className="text-xs mt-1">Bills</span>
+              </button>
+              <button onClick={() => setCurrentScreen('profile')} className="flex flex-col items-center p-2 text-gray-400">
+                <User />
+                <span className="text-xs mt-1">Profile</span>
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      const SendMoney = () => {
+        const [recipientPhone, setRecipientPhone] = useState('');
+        const [amount, setAmount] = useState('');
+        const [pin, setPin] = useState('');
+        const [step, setStep] = useState(1);
+        const [recipient, setRecipient] = useState(null);
+        const [error, setError] = useState('');
+
+        const handleContinue = () => {
+          setError('');
+          const numAmount = parseFloat(amount);
+          if (numAmount < 100) {
+            setError('Minimum amount is ₦100');
+            return;
+          }
+          if (numAmount > currentUser.balance) {
+            setError('Insufficient balance');
+            return;
+          }
+          const foundRecipient = users.find(u => u.phone === recipientPhone);
+          if (!foundRecipient) {
+            setError('Recipient not found');
+            return;
+          }
+          setRecipient(foundRecipient);
+          setStep(2);
+        };
+
+        const handleConfirm = () => {
+          if (pin !== currentUser.pin) {
+            setError('Incorrect PIN');
+            return;
+          }
+          const numAmount = parseFloat(amount);
+          const updatedSender = {...currentUser, balance: currentUser.balance - numAmount};
+          const updatedRecipient = {...recipient, balance: recipient.balance + numAmount};
+          
+          setUsers(prev => prev.map(u => 
+            u.id === currentUser.id ? updatedSender : 
+            u.id === recipient.id ? updatedRecipient : u
+          ));
+          setCurrentUser(updatedSender);
+
+          const newTx = {
+            id: Date.now().toString(),
+            user_id: currentUser.id,
+            type: 'send',
+            amount: numAmount,
+            recipient_name: recipient.full_name,
+            timestamp: new Date()
+          };
+          setTransactions(prev => [newTx, ...prev]);
+          addNotification(currentUser.id, 'Money Sent', `₦${numAmount.toLocaleString()} sent to ${recipient.full_name}`);
+          
+          setTempData({amount: numAmount, recipient: recipient.full_name});
+          setCurrentScreen('success');
+        };
+
+        if (step === 2) {
+          return (
+            <div className="h-screen bg-gray-50 flex flex-col">
+              <div className="bg-white p-4 flex items-center gap-4 border-b">
+                <button onClick={() => setStep(1)}><ArrowLeft /></button>
+                <h1 className="text-xl font-semibold">Confirm Transaction</h1>
+              </div>
+              <div className="flex-1 flex flex-col items-center justify-center p-8">
+                <p className="text-gray-600 mb-2">You are sending</p>
+                <h2 className="text-5xl font-bold text-blue-600 mb-8">₦{parseFloat(amount).toLocaleString()}</h2>
+                <div className="w-full max-w-sm bg-white rounded-2xl p-6 mb-8">
+                  <p className="text-gray-600 text-sm mb-1">To</p>
+                  <p className="font-bold text-lg">{recipient.full_name}</p>
+                  <p className="text-gray-600">{recipient.phone}</p>
+                </div>
+                <div className="w-full max-w-sm">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Enter your PIN</label>
+                  <input
+                    type="password"
+                    maxLength="4"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-center text-2xl font-bold"
+                    placeholder="****"
+                  />
+                  {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+                </div>
+              </div>
+              <div className="p-6 bg-white border-t space-y-3">
+                <button onClick={handleConfirm} className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold">
+                  Confirm & Send
+                </button>
+                <button onClick={() => setCurrentScreen('dashboard')} className="w-full text-gray-600 py-3">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="h-screen bg-gray-50 flex flex-col">
+            <div className="bg-white p-4 flex items-center gap-4 border-b">
+              <button onClick={() => setCurrentScreen('dashboard')}><ArrowLeft /></button>
+              <h1 className="text-xl font-semibold">Send Money</h1>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="bg-blue-50 rounded-xl p-4 mb-6">
+                <p className="text-sm text-gray-600">Your Balance</p>
+                <p className="text-2xl font-bold text-blue-600">₦{currentUser.balance.toLocaleString()}</p>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Recipient Phone Number</label>
+                  <input
+                    type="tel"
+                    value={recipientPhone}
+                    onChange={(e) => setRecipientPhone(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    placeholder="08012345678"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Amount to Send</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 text-lg">₦</span>
+                    <input
+                      type="number"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+                {error && <p className="text-red-500 text-sm bg-red-50 p-3 rounded-lg">{error}</p>}
+              </div>
+            </div>
+            <div className="p-6 bg-white border-t">
+              <button onClick={handleContinue} className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold">
+                Continue
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      const AddMoney = () => {
+        const [amount, setAmount] = useState('');
+
+        const handleAdd = () => {
+          const numAmount = parseFloat(amount);
+          if (numAmount < 100) return;
+          const updatedUser = {...currentUser, balance: currentUser.balance + numAmount};
+          setUsers(prev => prev.map(u => u.id === currentUser.id ? updatedUser : u));
+          setCurrentUser(updatedUser);
+          
+          const newTx = {
+            id: Date.now().toString(),
+            user_id: currentUser.id,
+            type: 'deposit',
+            amount: numAmount,
+            timestamp: new Date()
+          };
+          setTransactions(prev => [newTx, ...prev]);
+          addNotification(currentUser.id, 'Money Added', `₦${numAmount.toLocaleString()} added to wallet`);
+          
+          setTempData({amount: numAmount, recipient: 'Your Wallet'});
+          setCurrentScreen('success');
+        };
+
+        return (
+          <div className="h-screen bg-gray-50 flex flex-col">
+            <div className="bg-white p-4 flex items-center gap-4 border-b">
+              <button onClick={() => setCurrentScreen('dashboard')}><ArrowLeft /></button>
+              <h1 className="text-xl font-semibold">Add Money</h1>
+            </div>
+            <div className="flex-1 flex flex-col items-center justify-center p-8">
+              <div className="text-6xl mb-6">💳</div>
+              <p className="text-gray<p className="text-gray-600 mb-8 text-center">This is a mock deposit for testing</p>
+              <div className="w-full max-w-sm space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Amount to Add</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 text-lg">₦</span>
+                    <input
+                      type="number"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="w-full pl-10 pr-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 text-2xl font-bold"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+                <button 
+                  onClick={handleAdd}
+                  disabled={!amount || parseFloat(amount) < 100}
+                  className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700 disabled:bg-gray-300"
+                >
+                  Add to Wallet
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const Success = () => {
+        return (
+          <div className="h-screen bg-white flex flex-col items-center justify-center p-8">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
+              <Check />
+            </div>
+            <h2 className="text-3xl font-bold mb-2">Successful!</h2>
+            <p className="text-gray-600 mb-8">
+              ₦{tempData.amount?.toLocaleString()} to {tempData.recipient}
+            </p>
+            <div className="w-full max-w-sm bg-gray-50 rounded-2xl p-6 mb-8">
+              <div className="flex justify-between items-center mb-4">
+                <span className="text-gray-600">Transaction ID</span>
+              </div>
+              <p className="font-mono text-sm">{Date.now()}</p>
+            </div>
+            <button 
+              onClick={() => {
+                setTempData({});
+                setCurrentScreen('dashboard');
+              }}
+              className="w-full max-w-sm bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700"
+            >
+              Back to Home
+            </button>
+          </div>
+        );
+      };
+
+      const Notifications = () => {
+        const userNotifs = notifications.filter(n => n.user_id === currentUser.id);
+
+        return (
+          <div className="h-screen bg-gray-50 flex flex-col">
+            <div className="bg-white p-4 flex items-center gap-4 border-b">
+              <button onClick={() => setCurrentScreen('dashboard')}><ArrowLeft /></button>
+              <h1 className="text-xl font-semibold">Notifications</h1>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              {userNotifs.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-full text-gray-400">
+                  <Bell />
+                  <p className="mt-4">No notifications yet</p>
+                </div>
+              ) : (
+                <div className="divide-y">
+                  {userNotifs.map(notif => (
+                    <div key={notif.id} className="p-4 bg-blue-50">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                          <Bell />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold mb-1">{notif.title}</h3>
+                          <p className="text-sm text-gray-600 mb-2">{notif.message}</p>
+                          <p className="text-xs text-gray-400">{new Date(notif.timestamp).toLocaleString()}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      const Profile = () => {
+        return (
+          <div className="h-screen bg-gray-50 flex flex-col">
+            <div className="bg-white p-4 flex items-center justify-between border-b">
+              <h1 className="text-xl font-semibold">Profile</h1>
+              <button onClick={() => {
+                setCurrentUser(null);
+                setCurrentScreen('login');
+              }}>
+                <LogOut />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-8 text-center">
+                <div className="w-24 h-24 bg-white/20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl">
+                  {currentUser.full_name.charAt(0)}
+                </div>
+                <h2 className="text-2xl font-bold mb-1">{currentUser.full_name}</h2>
+                <p className="text-blue-100">{currentUser.phone}</p>
+                <p className="text-blue-100 text-sm">{currentUser.email}</p>
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="bg-white rounded-2xl p-6">
+                  <h3 className="font-semibold mb-4">Referral Program</h3>
+                  <div className="bg-blue-50 rounded-xl p-4 mb-4">
+                    <p className="text-sm text-gray-600 mb-1">Your Referral Code</p>
+                    <p className="text-2xl font-bold text-blue-600">{currentUser.referral_code}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-gray-50 rounded-xl p-4 text-center">
+                      <p className="text-3xl font-bold text-blue-600">0</p>
+                      <p className="text-sm text-gray-600">Total Referrals</p>
+                    </div>
+                    <div className="bg-gray-50 rounded-xl p-4 text-center">
+                      <p className="text-3xl font-bold text-green-600">₦0</p>
+                      <p className="text-sm text-gray-600">Total Earned</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl divide-y">
+                  <button className="w-full p-4 flex items-center justify-between hover:bg-gray-50">
+                    <div className="flex items-center gap-3">
+                      <User />
+                      <span>Personal Info</span>
+                    </div>
+                    <span className="text-gray-400">›</span>
+                  </button>
+                  <button className="w-full p-4 flex items-center justify-between hover:bg-gray-50">
+                    <div className="flex items-center gap-3">
+                      <Settings />
+                      <span>Change PIN</span>
+                    </div>
+                    <span className="text-gray-400">›</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="bg-white border-t flex justify-around py-2">
+              <button onClick={() => setCurrentScreen('dashboard')} className="flex flex-col items-center p-2 text-gray-400">
+                <Send />
+                <span className="text-xs mt-1">Home</span>
+              </button>
+              <button className="flex flex-col items-center p-2 text-gray-400">
+                <Zap />
+                <span className="text-xs mt-1">Bills</span>
+              </button>
+              <button className="flex flex-col items-center p-2 text-blue-600">
+                <User />
+                <span className="text-xs mt-1">Profile</span>
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      return (
+        <div className="max-w-md mx-auto bg-white shadow-2xl min-h-screen">
+          {currentScreen === 'splash' && <Splash />}
+          {currentScreen === 'login' && <Login />}
+          {currentScreen === 'dashboard' && <Dashboard />}
+          {currentScreen === 'send' && <SendMoney />}
+          {currentScreen === 'add-money' && <AddMoney />}
+          {currentScreen === 'success' && <Success />}
+          {currentScreen === 'notifications' && <Notifications />}
+          {currentScreen === 'profile' && <Profile />}
+        </div>
+      );
+    };
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</body>
+</html>
